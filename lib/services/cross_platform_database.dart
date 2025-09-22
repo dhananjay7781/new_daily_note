@@ -78,6 +78,32 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
       )
     ''');
 
+    // Create goals table
+    await db.execute('''
+      CREATE TABLE goals (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        duration INTEGER NOT NULL,
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        comments TEXT,
+        progress_percentage REAL DEFAULT 0
+      )
+    ''');
+
+    // Create goal steps table
+    await db.execute('''
+      CREATE TABLE goal_steps (
+        id INTEGER PRIMARY KEY,
+        goal_id INTEGER NOT NULL,
+        description TEXT NOT NULL,
+        is_completed INTEGER DEFAULT 0,
+        completed_date TEXT,
+        FOREIGN KEY (goal_id) REFERENCES goals (id) ON DELETE CASCADE
+      )
+    ''');
+
     // Insert default category
     await db.insert('categories', {
       'name': 'General',
@@ -92,7 +118,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
       await db.execute('ALTER TABLE categories ADD COLUMN color INTEGER DEFAULT ${Colors.blue.value}');
     }
     if (oldVersion < 3) {
-      // Create goals table
+      // Create goals table (for upgrades from versions < 3)
       await db.execute('''
         CREATE TABLE goals (
           id INTEGER PRIMARY KEY,
@@ -489,22 +515,85 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
   }
 
   // Goal operations
+  Future<void> ensureGoalTablesExist() async {
+    if (kIsWeb) return; // Web uses in-memory / shared prefs logic
+    final db = await database;
+    // Check for goals table
+    final tables = await db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('goals','goal_steps')");
+    final existing = tables.map((r) => r['name'] as String).toSet();
+    if (!existing.contains('goals')) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS goals (
+          id INTEGER PRIMARY KEY,
+          title TEXT NOT NULL,
+          description TEXT NOT NULL,
+          duration INTEGER NOT NULL,
+          start_date TEXT NOT NULL,
+          end_date TEXT NOT NULL,
+          comments TEXT,
+          progress_percentage REAL DEFAULT 0
+        )
+      ''');
+    }
+    if (!existing.contains('goal_steps')) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS goal_steps (
+          id INTEGER PRIMARY KEY,
+          goal_id INTEGER NOT NULL,
+          description TEXT NOT NULL,
+            is_completed INTEGER DEFAULT 0,
+            completed_date TEXT,
+            FOREIGN KEY (goal_id) REFERENCES goals (id) ON DELETE CASCADE
+        )
+      ''');
+    }
+  }
+
   Future<List<Goal>> getAllGoals() async {
+    await ensureGoalTablesExist();
     if (kIsWeb) {
       return _goals;
     }
     final db = await database;
     final List<Map<String, dynamic>> goalMaps = await db.query('goals');
-    
+
     return Future.wait(goalMaps.map((goalMap) async {
-      final List<Map<String, dynamic>> stepMaps = await db.query(
-        'goal_steps',
-        where: 'goal_id = ?',
-        whereArgs: [goalMap['id']],
-      );
-      
-      final steps = stepMaps.map((stepMap) => GoalStep.fromMap(stepMap)).toList();
-      final goal = Goal.fromMap(goalMap);
+      List<Map<String, dynamic>> stepMaps = [];
+      try {
+        stepMaps = await db.query(
+          'goal_steps',
+          where: 'goal_id = ?',
+          whereArgs: [goalMap['id']],
+        );
+      } catch (e) {
+        debugPrint('Error querying goal_steps: $e');
+      }
+
+      final steps = <GoalStep>[];
+      for (final sm in stepMaps) {
+        try {
+          steps.add(GoalStep.fromMap(sm));
+        } catch (e) {
+          debugPrint('Skipping malformed step row for goal ${goalMap['id']}: $e');
+        }
+      }
+
+      Goal goal;
+      try {
+        goal = Goal.fromMap(goalMap);
+      } catch (e) {
+        debugPrint('Error parsing goal row ${goalMap['id']}: $e');
+        // Skip malformed goal entirely
+        return Goal(
+          id: goalMap['id'] ?? -1,
+          title: goalMap['title']?.toString() ?? 'Invalid Goal',
+          description: goalMap['description']?.toString() ?? '',
+          duration: GoalDuration.weekly,
+          startDate: DateTime.now(),
+          endDate: DateTime.now(),
+        );
+      }
+
       goal.steps.addAll(steps);
       goal.updateProgress();
       return goal;
@@ -512,6 +601,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
   }
 
   Future<void> insertGoal(Goal goal) async {
+    await ensureGoalTablesExist();
     if (kIsWeb) {
       _goals.add(goal);
       await _saveToWebStorage();
@@ -542,6 +632,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
   }
 
   Future<void> updateGoal(Goal goal) async {
+    await ensureGoalTablesExist();
     if (kIsWeb) {
       final index = _goals.indexWhere((g) => g.id == goal.id);
       if (index != -1) {
@@ -588,6 +679,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
   }
 
   Future<void> deleteGoal(int id) async {
+    await ensureGoalTablesExist();
     if (kIsWeb) {
       _goals.removeWhere((goal) => goal.id == id);
       await _saveToWebStorage();

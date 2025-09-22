@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 enum GoalDuration { yearly, monthly, weekly }
 
 class GoalStep {
@@ -28,14 +26,15 @@ class GoalStep {
   }
 
   factory GoalStep.fromMap(Map<String, dynamic> map) {
+    // Accept both DB snake_case and model camelCase keys
+    final isCompletedRaw = map['is_completed'] ?? map['isCompleted'] ?? 0;
+    final completedRaw = map['completed_date'] ?? map['completedDate'];
     return GoalStep(
-      id: map['id'],
-      goalId: map['goalId'],
-      description: map['description'],
-      isCompleted: map['isCompleted'] == 1,
-      completedDate: map['completedDate'] != null
-          ? DateTime.parse(map['completedDate'])
-          : null,
+      id: (map['id'] ?? map['step_id']) as int,
+      goalId: (map['goal_id'] ?? map['goalId']) as int,
+      description: (map['description'] ?? '') as String,
+      isCompleted: (isCompletedRaw is int ? isCompletedRaw == 1 : isCompletedRaw == true),
+      completedDate: completedRaw is String && completedRaw.isNotEmpty ? DateTime.tryParse(completedRaw) : null,
     );
   }
 }
@@ -86,15 +85,28 @@ class Goal {
   }
 
   factory Goal.fromMap(Map<String, dynamic> map) {
+    // Accept both DB (snake_case) and in-memory (camelCase) keys
+    final durationRaw = map['duration'];
+    final start = map['start_date'] ?? map['startDate'];
+    final end = map['end_date'] ?? map['endDate'];
     return Goal(
-      id: map['id'],
-      title: map['title'],
-      description: map['description'],
-      duration: GoalDuration.values[map['duration']],
-      startDate: DateTime.parse(map['startDate']),
-      endDate: DateTime.parse(map['endDate']),
-      comments: map['comments'],
-      progressPercentage: map['progressPercentage'],
+      id: map['id'] as int,
+      title: (map['title'] ?? '') as String,
+      description: (map['description'] ?? '') as String,
+      duration: durationRaw is int ? GoalDuration.values[durationRaw] : GoalDuration.weekly,
+      startDate: start is String ? DateTime.parse(start) : DateTime.now(),
+      endDate: end is String ? DateTime.parse(end) : DateTime.now(),
+      comments: (map['comments'] ?? '') as String,
+      progressPercentage: toGoalDouble(map['progress_percentage'] ?? map['progressPercentage']) ?? 0.0,
+      steps: <GoalStep>[], // mutable list to allow addAll later
     );
   }
+}
+
+double? toGoalDouble(dynamic value) {
+  if (value == null) return null;
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
 }

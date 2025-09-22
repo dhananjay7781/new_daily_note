@@ -42,15 +42,15 @@ class _GoalsDashboardScreenState extends State<GoalsDashboardScreen> {
     final weeklyGoals = _goals.where((g) => g.duration == GoalDuration.weekly).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Goals Dashboard'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadGoals,
-          ),
-        ],
-      ),
+      // appBar: AppBar(
+      //   title: const Text('Goals Dashboard'),
+      //   actions: [
+      //     IconButton(
+      //       icon: const Icon(Icons.refresh),
+      //       onPressed: _loadGoals,
+      //     ),
+      //   ],
+      // ),
       body: RefreshIndicator(
         onRefresh: _loadGoals,
         child: SingleChildScrollView(
