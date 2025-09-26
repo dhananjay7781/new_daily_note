@@ -388,7 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const DashboardScreen(),
+                  builder: (context) => const MainDashboardPage(),
                 ),
               );
             },
@@ -758,7 +758,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(vertical: 16.0),
               child: Center(
                 child: Text(
-                  "App Version 1.0.0",
+                  "App Version 1.0.0.9",
                   style: TextStyle(
                     color: Colors.grey,
                     fontWeight: FontWeight.w500,
