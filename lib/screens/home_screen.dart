@@ -6,12 +6,10 @@ import 'package:dailynote/services/cross_platform_database.dart';
 import 'package:dailynote/screens/add_note_screen.dart';
 import 'package:dailynote/screens/search_screen.dart';
 import 'package:dailynote/screens/category_management_screen.dart';
-import 'package:dailynote/screens/dashboard_screen.dart';
 import 'package:dailynote/screens/developer_info_screen.dart';
 import 'package:dailynote/screens/treats_rewards_screen.dart';
 import 'package:dailynote/screens/goals_screen.dart';
-import 'package:dailynote/screens/goals_dashboard_screen.dart';
-import 'package:dailynote/models/goal.dart';
+import 'package:dailynote/screens/app_user_guide_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -739,6 +737,21 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.help_outline, color: Colors.teal),
+              title: const Text('App User Guide',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const AppUserGuideScreen()),
+                  );
+                });
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.person, color: Colors.blue),
               title: const Text('Know the Developer',
                   style: TextStyle(fontWeight: FontWeight.w600)),
@@ -758,7 +771,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(vertical: 16.0),
               child: Center(
                 child: Text(
-                  "App Version 1.0.0.9",
+                  "App Version 1.0.1",
                   style: TextStyle(
                     color: Colors.grey,
                     fontWeight: FontWeight.w500,
