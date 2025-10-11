@@ -1,4 +1,9 @@
 import 'package:dailynote/screens/main_dashboard.dart';
+import 'package:dailynote/screens/streak_screen.dart';
+import 'package:dailynote/screens/focus_timer_screen.dart';
+import 'package:dailynote/screens/mood_tracker_screen.dart';
+import 'package:dailynote/screens/data_management_screen.dart';
+import 'package:dailynote/services/streak_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:dailynote/models/note.dart';
@@ -9,7 +14,6 @@ import 'package:dailynote/screens/category_management_screen.dart';
 import 'package:dailynote/screens/developer_info_screen.dart';
 import 'package:dailynote/screens/treats_rewards_screen.dart';
 import 'package:dailynote/screens/goals_screen.dart';
-import 'package:dailynote/screens/app_user_guide_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -76,6 +80,15 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _selectedDate = DateTime.now();
     _loadNotes();
+    _updateDailyStreak(); // Update streak when app opens
+  }
+
+  Future<void> _updateDailyStreak() async {
+    try {
+      await StreakService.instance.updateStreakForToday();
+    } catch (e) {
+      print('Error updating streak: $e');
+    }
   }
 
   Future<void> _loadNotes() async {
@@ -381,12 +394,12 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.dashboard, color: Colors.black),
+            icon: const Icon(Icons.local_fire_department, color: Colors.orange),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const MainDashboardPage(),
+                  builder: (context) => const StreakScreen(),
                 ),
               );
             },
@@ -642,21 +655,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600)),
               onTap: () => Navigator.pop(context),
             ),
-            ListTile(
-              leading: const Icon(Icons.search, color: Colors.redAccent),
-              title: const Text('Search Notes',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              onTap: () {
-                Navigator.pop(context);
-                Future.microtask(() {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const SearchScreen()),
-                  );
-                });
-              },
-            ),
+
             ListTile(
               leading: const Icon(Icons.category, color: Colors.cyan),
               title: const Text('Manage Categories',
@@ -708,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // ),
             ListTile(
               leading: const Icon(Icons.list_alt, color: Colors.amber),
-              title: const Text('Manage Goals',
+              title: const Text('Setup a Goals',
                   style: TextStyle(fontWeight: FontWeight.w500)),
               onTap: () {
                 Navigator.pop(context);
@@ -716,6 +715,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => GoalsScreen()),
+                  );
+                });
+              },
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.local_fire_department, color: Colors.orange),
+              title: const Text('Streak Tracker',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const StreakScreen()),
+                  );
+                });
+              },
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.timer, color: Colors.blue),
+              title: const Text('Focus Timer',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const FocusTimerScreen()),
+                  );
+                });
+              },
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.mood, color: Colors.pink),
+              title: const Text('Mood Tracker',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const MoodTrackerScreen()),
                   );
                 });
               },
@@ -737,8 +784,8 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.help_outline, color: Colors.teal),
-              title: const Text('App User Guide',
+              leading: const Icon(Icons.storage, color: Colors.purple),
+              title: const Text('Data',
                   style: TextStyle(fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(context);
@@ -746,7 +793,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const AppUserGuideScreen()),
+                        builder: (context) => const DataManagementScreen()),
                   );
                 });
               },
@@ -771,7 +818,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(vertical: 16.0),
               child: Center(
                 child: Text(
-                  "App Version 1.0.1",
+                  "App Version 1.0.3",
                   style: TextStyle(
                     color: Colors.grey,
                     fontWeight: FontWeight.w500,

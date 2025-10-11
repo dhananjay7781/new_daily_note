@@ -7,6 +7,10 @@ import 'package:path/path.dart';
 import '../models/category.dart';
 import '../models/note.dart';
 import '../models/goal.dart';
+import '../models/mood_entry.dart';
+import '../models/streak_data.dart';
+import '../models/focus_session.dart';
+import '../models/daily_summary.dart';
 import 'goal_database.dart';
 
 class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
@@ -48,7 +52,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
 
     return await openDatabase(
       path, 
-      version: 3, 
+      version: 4, 
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -104,11 +108,79 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
       )
     ''');
 
+    // Create mood entries table
+    await db.execute('''
+      CREATE TABLE mood_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        mood INTEGER NOT NULL,
+        note TEXT,
+        date TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    // Create streak data table
+    await db.execute('''
+      CREATE TABLE streak_data (
+        id INTEGER PRIMARY KEY,
+        current_streak INTEGER DEFAULT 0,
+        longest_streak INTEGER DEFAULT 0,
+        last_active_date TEXT NOT NULL,
+        total_days_active INTEGER DEFAULT 0,
+        streak_start_date TEXT NOT NULL
+      )
+    ''');
+
+    // Create focus sessions table
+    await db.execute('''
+      CREATE TABLE focus_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        type INTEGER NOT NULL,
+        duration_minutes INTEGER NOT NULL,
+        start_time TEXT NOT NULL,
+        end_time TEXT,
+        status INTEGER NOT NULL,
+        task_description TEXT,
+        notes TEXT,
+        pause_count INTEGER DEFAULT 0,
+        total_pause_time_seconds INTEGER DEFAULT 0
+      )
+    ''');
+
+    // Create daily summaries table
+    await db.execute('''
+      CREATE TABLE daily_summaries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL UNIQUE,
+        total_tasks INTEGER DEFAULT 0,
+        completed_tasks INTEGER DEFAULT 0,
+        new_tasks INTEGER DEFAULT 0,
+        in_progress_tasks INTEGER DEFAULT 0,
+        on_hold_tasks INTEGER DEFAULT 0,
+        total_goals INTEGER DEFAULT 0,
+        goals_with_progress INTEGER DEFAULT 0,
+        average_goal_progress REAL DEFAULT 0,
+        focus_sessions_completed INTEGER DEFAULT 0,
+        total_focus_minutes INTEGER DEFAULT 0,
+        motivational_message TEXT
+      )
+    ''');
+
     // Insert default category
     await db.insert('categories', {
       'name': 'General',
       'color': Colors.blue.value,
       'created_at': DateTime.now().toIso8601String(),
+    });
+
+    // Initialize streak data
+    await db.insert('streak_data', {
+      'id': 1,
+      'current_streak': 0,
+      'longest_streak': 0,
+      'last_active_date': DateTime.now().toIso8601String(),
+      'total_days_active': 0,
+      'streak_start_date': DateTime.now().toIso8601String(),
     });
   }
 
@@ -143,6 +215,72 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
           FOREIGN KEY (goal_id) REFERENCES goals (id) ON DELETE CASCADE
         )
       ''');
+    }
+    if (oldVersion < 4) {
+      // Add new tables for advanced features
+      await db.execute('''
+        CREATE TABLE mood_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          mood INTEGER NOT NULL,
+          note TEXT,
+          date TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE streak_data (
+          id INTEGER PRIMARY KEY,
+          current_streak INTEGER DEFAULT 0,
+          longest_streak INTEGER DEFAULT 0,
+          last_active_date TEXT NOT NULL,
+          total_days_active INTEGER DEFAULT 0,
+          streak_start_date TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE focus_sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          type INTEGER NOT NULL,
+          duration_minutes INTEGER NOT NULL,
+          start_time TEXT NOT NULL,
+          end_time TEXT,
+          status INTEGER NOT NULL,
+          task_description TEXT,
+          notes TEXT,
+          pause_count INTEGER DEFAULT 0,
+          total_pause_time_seconds INTEGER DEFAULT 0
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE daily_summaries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          date TEXT NOT NULL UNIQUE,
+          total_tasks INTEGER DEFAULT 0,
+          completed_tasks INTEGER DEFAULT 0,
+          new_tasks INTEGER DEFAULT 0,
+          in_progress_tasks INTEGER DEFAULT 0,
+          on_hold_tasks INTEGER DEFAULT 0,
+          total_goals INTEGER DEFAULT 0,
+          goals_with_progress INTEGER DEFAULT 0,
+          average_goal_progress REAL DEFAULT 0,
+          focus_sessions_completed INTEGER DEFAULT 0,
+          total_focus_minutes INTEGER DEFAULT 0,
+          motivational_message TEXT
+        )
+      ''');
+
+      // Initialize streak data
+      await db.insert('streak_data', {
+        'id': 1,
+        'current_streak': 0,
+        'longest_streak': 0,
+        'last_active_date': DateTime.now().toIso8601String(),
+        'total_days_active': 0,
+        'streak_start_date': DateTime.now().toIso8601String(),
+      });
     }
   }
 
