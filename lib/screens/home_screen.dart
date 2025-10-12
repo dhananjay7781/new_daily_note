@@ -2,15 +2,19 @@ import 'package:dailynote/screens/main_dashboard.dart';
 import 'package:dailynote/screens/streak_screen.dart';
 import 'package:dailynote/screens/focus_timer_screen.dart';
 import 'package:dailynote/screens/mood_tracker_screen.dart';
-import 'package:dailynote/screens/data_management_screen.dart';
+import 'package:dailynote/screens/settings_screen.dart';
+import 'package:dailynote/screens/expense_tracker_screen.dart';
+import 'package:dailynote/screens/health_tracker_screen.dart';
+import 'package:dailynote/screens/user_guide_screen.dart';
+import 'package:dailynote/screens/wishlist_screen.dart';
 import 'package:dailynote/services/streak_service.dart';
+import 'package:dailynote/utils/haptic_feedback.dart' as haptic;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:dailynote/models/note.dart';
 import 'package:dailynote/services/cross_platform_database.dart';
 import 'package:dailynote/screens/add_note_screen.dart';
 import 'package:dailynote/screens/search_screen.dart';
-import 'package:dailynote/screens/category_management_screen.dart';
 import 'package:dailynote/screens/developer_info_screen.dart';
 import 'package:dailynote/screens/treats_rewards_screen.dart';
 import 'package:dailynote/screens/goals_screen.dart';
@@ -146,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
+          haptic.HapticFeedback.selectionClick();
           setState(() {
             _selectedStatus = isSelected ? null : status;
           });
@@ -335,13 +340,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: _selectedStatus == null
             ? Text(
-                DateFormat('EEEE, MMMM d, y').format(_selectedDate),
+                DateFormat('EEE, MMM d').format(_selectedDate),
                 style: const TextStyle(
                   color: Colors.black,
                   fontSize: 20,
@@ -367,6 +373,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_selectedStatus == null)
             IconButton(
               icon: const Icon(Icons.calendar_today, color: Colors.black),
+              tooltip: 'Select Date',
               onPressed: () async {
                 final selectedDate = await showDatePicker(
                   context: context,
@@ -384,6 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           IconButton(
             icon: const Icon(Icons.search, color: Colors.black),
+            tooltip: 'Search',
             onPressed: () {
               Navigator.push(
                 context,
@@ -394,7 +402,20 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           IconButton(
+            icon: const Icon(Icons.mood, color: Colors.pink),
+            tooltip: 'Mood Tracker',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MoodTrackerScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.local_fire_department, color: Colors.orange),
+            tooltip: 'Streak Tracker',
             onPressed: () {
               Navigator.push(
                 context,
@@ -407,244 +428,30 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       drawer:
-          // Drawer(
-          //   child: StatefulBuilder(
-          //     builder: (context, setStateDrawer) {
-          //       return ListView(
-          //         padding: EdgeInsets.zero,
-          //         children: [
-          //           const DrawerHeader(
-          //             decoration: BoxDecoration(
-          //               gradient: LinearGradient(
-          //                 colors: [Colors.blue, Colors.purple],
-          //                 begin: Alignment.topLeft,
-          //                 end: Alignment.bottomRight,
-          //               ),
-          //             ),
-          //             child: Center(
-          //               child: Text(
-          //                 'Daily Notes',
-          //                 style: TextStyle(
-          //                   color: Colors.white,
-          //                   fontSize: 28,
-          //                   fontWeight: FontWeight.bold,
-          //                   letterSpacing: 1.2,
-          //                 ),
-          //                 textAlign: TextAlign.center,
-          //               ),
-          //             ),
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.home, color: Colors.green),
-          //             title: const Text('Home',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () => Navigator.pop(context),
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.search, color: Colors.redAccent),
-          //             title: const Text('Search Notes',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => const SearchScreen(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.category, color: Colors.cyan),
-          //             title: const Text('Manage Categories',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => const CategoryManagementScreen(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.dashboard, color: Colors.indigo),
-          //             title: const Text('Dashboard',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => const MainDashboardPage(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           // ExpansionTile(
-          //           //   key: ValueKey('goals_expansion_tile'),
-          //           //   leading: Icon(
-          //           //     Icons.emoji_events,
-          //           //     color: Theme.of(context).colorScheme.primary, // dynamic
-          //           //     size: 28,
-          //           //   ),
-          //           //   title: Text(
-          //           //     'Goals & Targets',
-          //           //     style: const TextStyle(
-          //           //       fontWeight: FontWeight.w600,
-          //           //       fontSize: 16,
-          //           //     ),
-          //           //   ),
-          //           //   subtitle: const Text('Track your progress'),
-          //           //   children: [
-          //           //     ListTile(
-          //           //       leading: Icon(
-          //           //         Icons.dashboard,
-          //           //         color: Theme.of(context).colorScheme.secondary,
-          //           //       ),
-          //           //       title: const Text('Goals Dashboard',
-          //           //           style: TextStyle(fontWeight: FontWeight.w500)),
-          //           //       onTap: () {
-          //           //         Navigator.pop(context);
-          //           //         Navigator.push(
-          //           //           context,
-          //           //           MaterialPageRoute(
-          //           //             builder: (context) => GoalsDashboardScreen(),
-          //           //           ),
-          //           //         );
-          //           //       },
-          //           //     ),
-          //           //     ListTile(
-          //           //       leading: Icon(
-          //           //         Icons.list_alt,
-          //           //         color: Theme.of(context).colorScheme.secondary,
-          //           //       ),
-          //           //       title: const Text('Manage Goals',
-          //           //           style: TextStyle(fontWeight: FontWeight.w500)),
-          //           //       onTap: () {
-          //           //         Navigator.pop(context);
-          //           //         Navigator.push(
-          //           //           context,
-          //           //           MaterialPageRoute(
-          //           //             builder: (context) => GoalsScreen(),
-          //           //           ),
-          //           //         );
-          //           //       },
-          //           //     ),
-          //           //   ],
-          //           // ),
-          //           // ListTile(
-          //           //   leading: Icon(
-          //           //     Icons.dashboard,
-          //           //     color: Theme.of(context).colorScheme.secondary,
-          //           //   ),
-          //           //   title: const Text('Goals Dashboard',
-          //           //       style: TextStyle(fontWeight: FontWeight.w500)),
-          //           //   onTap: () {
-          //           //     Navigator.pop(context);
-          //           //     Navigator.push(
-          //           //       context,
-          //           //       MaterialPageRoute(
-          //           //         builder: (context) => GoalsDashboardScreen(),
-          //           //       ),
-          //           //     );
-          //           //   },
-          //           // ),
-          //           ListTile(
-          //             leading: Icon(
-          //               Icons.list_alt,
-          //               color: Theme.of(context).colorScheme.secondary,
-          //             ),
-          //             title: const Text('Manage Goals',
-          //                 style: TextStyle(fontWeight: FontWeight.w500)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => GoalsScreen(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.cake, color: Colors.orange),
-          //             title: const Text('Treats & Rewards',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => const TreatsRewardsScreen(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           ListTile(
-          //             leading: const Icon(Icons.person, color: Colors.blue),
-          //             title: const Text('Know the Developer',
-          //                 style: TextStyle(fontWeight: FontWeight.w600)),
-          //             onTap: () {
-          //               Navigator.pop(context);
-          //               Navigator.push(
-          //                 context,
-          //                 MaterialPageRoute(
-          //                   builder: (context) => const DeveloperInfoScreen(),
-          //                 ),
-          //               );
-          //             },
-          //           ),
-          //           const Divider(),
-          //           Padding(
-          //             padding: const EdgeInsets.symmetric(vertical: 16.0),
-          //             child: Center(
-          //               child: Column(
-          //                 children: const [
-          //                   // Icon(Icons.note, color: Colors.purple, size: 32),
-          //                   // SizedBox(height: 8),
-          //                   Text(
-          //                     "App Version 1.0.0",
-          //                     style: TextStyle(
-          //                       color: Colors.grey,
-          //                       fontWeight: FontWeight.w500,
-          //                       fontSize: 14,
-          //                       letterSpacing: 1.1,
-          //                     ),
-          //                     textAlign: TextAlign.center,
-          //                   ),
-          //                 ],
-          //               ),
-          //             ),
-          //           ),
-          //         ],
-          //       );
-          //     },
-          //   ),
-          // ),
           Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(
+            DrawerHeader(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Colors.blue, Colors.purple],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
               ),
-              child: Center(
+              child: const Align(
+                alignment: Alignment.centerLeft,
                 child: Text(
-                  'Daily Notes',
+                  'Daily Note Book',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 28,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
             ),
@@ -656,21 +463,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () => Navigator.pop(context),
             ),
 
-            ListTile(
-              leading: const Icon(Icons.category, color: Colors.cyan),
-              title: const Text('Manage Categories',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              onTap: () {
-                Navigator.pop(context);
-                Future.microtask(() {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const CategoryManagementScreen()),
-                  );
-                });
-              },
-            ),
             ListTile(
               leading: const Icon(Icons.dashboard, color: Colors.indigo),
               title: const Text('Dashboard',
@@ -710,27 +502,12 @@ class _HomeScreenState extends State<HomeScreen> {
               title: const Text('Setup a Goals',
                   style: TextStyle(fontWeight: FontWeight.w500)),
               onTap: () {
+                haptic.HapticFeedback.selectionClick();
                 Navigator.pop(context);
                 Future.microtask(() {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => GoalsScreen()),
-                  );
-                });
-              },
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.local_fire_department, color: Colors.orange),
-              title: const Text('Streak Tracker',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              onTap: () {
-                Navigator.pop(context);
-                Future.microtask(() {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const StreakScreen()),
                   );
                 });
               },
@@ -753,8 +530,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             ListTile(
-              leading: const Icon(Icons.mood, color: Colors.pink),
-              title: const Text('Mood Tracker',
+              leading: const Icon(Icons.favorite, color: Colors.red),
+              title: const Text('Health Tracker',
                   style: TextStyle(fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(context);
@@ -762,7 +539,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const MoodTrackerScreen()),
+                        builder: (context) => const HealthTrackerScreen()),
+                  );
+                });
+              },
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.account_balance_wallet, color: Colors.green),
+              title: const Text('Expense Tracker',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const ExpenseTrackerScreen()),
                   );
                 });
               },
@@ -783,9 +576,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
               },
             ),
+
             ListTile(
-              leading: const Icon(Icons.storage, color: Colors.purple),
-              title: const Text('Data',
+              leading: const Icon(Icons.stars, color: Colors.purple),
+              title: const Text('My Wishlist',
                   style: TextStyle(fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(context);
@@ -793,11 +587,46 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const DataManagementScreen()),
+                        builder: (context) => const WishlistScreen()),
                   );
                 });
               },
             ),
+            
+            const Divider(),
+            
+            ListTile(
+              leading: const Icon(Icons.settings, color: Colors.blueGrey),
+              title: const Text('Settings',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const SettingsScreen()),
+                  );
+                });
+              },
+            ),
+            
+            ListTile(
+              leading: const Icon(Icons.menu_book, color: Colors.deepPurple),
+              title: const Text('User Guide',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(context);
+                Future.microtask(() {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const UserGuideScreen()),
+                  );
+                });
+              },
+            ),
+            
             ListTile(
               leading: const Icon(Icons.person, color: Colors.blue),
               title: const Text('Know the Developer',
@@ -966,6 +795,7 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: Colors.blue,
         onPressed: () async {
+          haptic.HapticFeedback.lightImpact();
           final result = await Navigator.push(
             context,
             MaterialPageRoute(

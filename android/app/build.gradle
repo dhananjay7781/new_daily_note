@@ -76,11 +76,36 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // ✅ Enable multidex support for apps with many dependencies
+        multiDexEnabled true
     }
 
     buildTypes {
         release {
+            // Shrink and obfuscate code
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
             signingConfig = signingConfigs.debug
+            
+            // ✅ Additional optimization for 16KB support
+            ndk {
+                debugSymbolLevel 'FULL'
+            }
+        }
+        
+        debug {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    
+    // ✅ Add packaging options to handle native libraries correctly
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 }

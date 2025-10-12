@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>This app needs access to your health data to track your steps, calories, and weight for health monitoring purposes.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>This app needs to update your health data to record your weight, meals, and exercise activities.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>This app needs access to your motion data to track your daily steps and activity.</string>
 </dict>
 </plist>

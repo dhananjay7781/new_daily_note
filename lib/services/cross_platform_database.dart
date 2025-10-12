@@ -11,6 +11,13 @@ import '../models/mood_entry.dart';
 import '../models/streak_data.dart';
 import '../models/focus_session.dart';
 import '../models/daily_summary.dart';
+import '../models/expense.dart';
+import '../models/expense_category.dart';
+import '../models/monthly_income.dart';
+import '../models/weight_entry.dart';
+import '../models/meal_entry.dart';
+import '../models/step_entry.dart';
+import '../models/health_goal.dart';
 import 'goal_database.dart';
 
 class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
@@ -52,7 +59,7 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
 
     return await openDatabase(
       path, 
-      version: 4, 
+      version: 7, 
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -166,6 +173,107 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
       )
     ''');
 
+    // Create expense categories table
+    await db.execute('''
+      CREATE TABLE expense_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        icon TEXT NOT NULL,
+        color TEXT NOT NULL,
+        isDefault INTEGER DEFAULT 0,
+        createdAt TEXT NOT NULL
+      )
+    ''');
+
+    // Create expenses table
+    await db.execute('''
+      CREATE TABLE expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        categoryId INTEGER NOT NULL,
+        amount REAL NOT NULL,
+        remark TEXT NOT NULL,
+        date TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY (categoryId) REFERENCES expense_categories (id)
+      )
+    ''');
+
+    // Create monthly income table
+    await db.execute('''
+      CREATE TABLE monthly_income (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        amount REAL NOT NULL,
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        createdAt TEXT NOT NULL,
+        UNIQUE(month, year)
+      )
+    ''');
+
+    // Create health tracking tables
+    await db.execute('''
+      CREATE TABLE weight_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        weight REAL NOT NULL,
+        height REAL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE meal_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        calories REAL NOT NULL,
+        protein REAL,
+        carbs REAL,
+        fats REAL,
+        mealType TEXT NOT NULL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE step_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        steps INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        distance REAL,
+        caloriesBurned INTEGER,
+        createdAt TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE health_goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        dailyStepsGoal INTEGER DEFAULT 10000,
+        dailyCaloriesGoal REAL DEFAULT 2000,
+        targetWeight REAL,
+        dailyWaterGoal REAL DEFAULT 2.5,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      )
+    ''');
+
+    // Create wishlist table
+    await db.execute('''
+      CREATE TABLE wishlist (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        price REAL NOT NULL,
+        isBought INTEGER DEFAULT 0,
+        dateAdded TEXT NOT NULL,
+        dateBought TEXT,
+        note TEXT,
+        imageUrl TEXT
+      )
+    ''');
+
     // Insert default category
     await db.insert('categories', {
       'name': 'General',
@@ -271,16 +379,108 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
           motivational_message TEXT
         )
       ''');
+    }
+    if (oldVersion < 5) {
+      // Add expense tracking tables
+      await db.execute('''
+        CREATE TABLE expense_categories (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          icon TEXT NOT NULL,
+          color TEXT NOT NULL,
+          isDefault INTEGER DEFAULT 0,
+          createdAt TEXT NOT NULL
+        )
+      ''');
 
-      // Initialize streak data
-      await db.insert('streak_data', {
-        'id': 1,
-        'current_streak': 0,
-        'longest_streak': 0,
-        'last_active_date': DateTime.now().toIso8601String(),
-        'total_days_active': 0,
-        'streak_start_date': DateTime.now().toIso8601String(),
-      });
+      await db.execute('''
+        CREATE TABLE expenses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          categoryId INTEGER NOT NULL,
+          amount REAL NOT NULL,
+          remark TEXT NOT NULL,
+          date TEXT NOT NULL,
+          createdAt TEXT NOT NULL,
+          FOREIGN KEY (categoryId) REFERENCES expense_categories (id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE monthly_income (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          amount REAL NOT NULL,
+          month INTEGER NOT NULL,
+          year INTEGER NOT NULL,
+          createdAt TEXT NOT NULL,
+          UNIQUE(month, year)
+        )
+      ''');
+    }
+    if (oldVersion < 6) {
+      // Add health tracking tables
+      await db.execute('''
+        CREATE TABLE weight_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          weight REAL NOT NULL,
+          height REAL,
+          date TEXT NOT NULL,
+          note TEXT,
+          createdAt TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE meal_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          calories REAL NOT NULL,
+          protein REAL,
+          carbs REAL,
+          fats REAL,
+          mealType TEXT NOT NULL,
+          date TEXT NOT NULL,
+          note TEXT,
+          createdAt TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE step_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          steps INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          distance REAL,
+          caloriesBurned INTEGER,
+          createdAt TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE health_goals (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          dailyStepsGoal INTEGER DEFAULT 10000,
+          dailyCaloriesGoal REAL DEFAULT 2000,
+          targetWeight REAL,
+          dailyWaterGoal REAL DEFAULT 2.5,
+          createdAt TEXT NOT NULL,
+          updatedAt TEXT NOT NULL
+        )
+      ''');
+    }
+    if (oldVersion < 7) {
+      // Add wishlist table
+      await db.execute('''
+        CREATE TABLE wishlist (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          price REAL NOT NULL,
+          isBought INTEGER DEFAULT 0,
+          dateAdded TEXT NOT NULL,
+          dateBought TEXT,
+          note TEXT,
+          imageUrl TEXT
+        )
+      ''');
     }
   }
 
@@ -870,5 +1070,412 @@ class CrossPlatformDatabaseHelper with GoalDatabaseMethods {
         createdAt: DateTime.parse(map['created_at'] as String),
       )).toList();
     }
+  }
+
+  // ========== Expense Category Methods ==========
+  
+  Future<int> insertExpenseCategory(ExpenseCategory category) async {
+    final db = await database;
+    return await db.insert('expense_categories', category.toMap());
+  }
+
+  Future<List<ExpenseCategory>> getExpenseCategories() async {
+    final db = await database;
+    final maps = await db.query('expense_categories', orderBy: 'name ASC');
+    return maps.map((map) => ExpenseCategory.fromMap(map)).toList();
+  }
+
+  Future<void> updateExpenseCategory(ExpenseCategory category) async {
+    final db = await database;
+    await db.update(
+      'expense_categories',
+      category.toMap(),
+      where: 'id = ?',
+      whereArgs: [category.id],
+    );
+  }
+
+  Future<void> deleteExpenseCategory(int id) async {
+    final db = await database;
+    await db.delete(
+      'expense_categories',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> initializeDefaultExpenseCategories() async {
+    final db = await database;
+    final count = await db.rawQuery('SELECT COUNT(*) as count FROM expense_categories');
+    final categoryCount = count.first['count'] as int;
+    
+    if (categoryCount == 0) {
+      final defaultCategories = ExpenseCategory.getDefaultCategories();
+      for (var category in defaultCategories) {
+        await db.insert('expense_categories', category.toMap());
+      }
+    }
+  }
+
+  // ========== Expense Methods ==========
+  
+  Future<int> insertExpense(Expense expense) async {
+    final db = await database;
+    return await db.insert('expenses', expense.toMap());
+  }
+
+  Future<List<Expense>> getExpensesByMonth(int month, int year) async {
+    final db = await database;
+    final startDate = DateTime(year, month, 1);
+    final endDate = DateTime(year, month + 1, 0);
+    
+    final maps = await db.query(
+      'expenses',
+      where: 'date >= ? AND date <= ?',
+      whereArgs: [startDate.toIso8601String(), endDate.toIso8601String()],
+      orderBy: 'date DESC',
+    );
+    
+    return maps.map((map) => Expense.fromMap(map)).toList();
+  }
+
+  Future<List<Expense>> getAllExpenses() async {
+    final db = await database;
+    final maps = await db.query('expenses', orderBy: 'date DESC');
+    return maps.map((map) => Expense.fromMap(map)).toList();
+  }
+
+  Future<void> updateExpense(Expense expense) async {
+    final db = await database;
+    await db.update(
+      'expenses',
+      expense.toMap(),
+      where: 'id = ?',
+      whereArgs: [expense.id],
+    );
+  }
+
+  Future<void> deleteExpense(int id) async {
+    final db = await database;
+    await db.delete(
+      'expenses',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<double> getTotalExpensesByMonth(int month, int year) async {
+    final db = await database;
+    final startDate = DateTime(year, month, 1);
+    final endDate = DateTime(year, month + 1, 0);
+    
+    final result = await db.rawQuery(
+      'SELECT SUM(amount) as total FROM expenses WHERE date >= ? AND date <= ?',
+      [startDate.toIso8601String(), endDate.toIso8601String()],
+    );
+    
+    return (result.first['total'] as num?)?.toDouble() ?? 0.0;
+  }
+
+  Future<Map<int, double>> getExpensesByCategoryForMonth(int month, int year) async {
+    final db = await database;
+    final startDate = DateTime(year, month, 1);
+    final endDate = DateTime(year, month + 1, 0);
+    
+    final result = await db.rawQuery('''
+      SELECT categoryId, SUM(amount) as total 
+      FROM expenses 
+      WHERE date >= ? AND date <= ?
+      GROUP BY categoryId
+    ''', [startDate.toIso8601String(), endDate.toIso8601String()]);
+    
+    Map<int, double> categoryExpenses = {};
+    for (var row in result) {
+      categoryExpenses[row['categoryId'] as int] = (row['total'] as num).toDouble();
+    }
+    return categoryExpenses;
+  }
+
+  // ========== Monthly Income Methods ==========
+  
+  Future<int> insertMonthlyIncome(MonthlyIncome income) async {
+    final db = await database;
+    return await db.insert(
+      'monthly_income',
+      income.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<MonthlyIncome?> getMonthlyIncome(int month, int year) async {
+    final db = await database;
+    final maps = await db.query(
+      'monthly_income',
+      where: 'month = ? AND year = ?',
+      whereArgs: [month, year],
+      limit: 1,
+    );
+    
+    if (maps.isEmpty) return null;
+    return MonthlyIncome.fromMap(maps.first);
+  }
+
+  Future<void> updateMonthlyIncome(MonthlyIncome income) async {
+    final db = await database;
+    await db.update(
+      'monthly_income',
+      income.toMap(),
+      where: 'id = ?',
+      whereArgs: [income.id],
+    );
+  }
+
+  // ========== Weight Entry Methods ==========
+  
+  Future<int> insertWeightEntry(WeightEntry entry) async {
+    final db = await database;
+    return await db.insert('weight_entries', entry.toMap());
+  }
+
+  Future<List<WeightEntry>> getWeightEntries({int limit = 30}) async {
+    final db = await database;
+    final maps = await db.query(
+      'weight_entries',
+      orderBy: 'date DESC',
+      limit: limit,
+    );
+    return maps.map((map) => WeightEntry.fromMap(map)).toList();
+  }
+
+  Future<WeightEntry?> getLatestWeightEntry() async {
+    final db = await database;
+    final maps = await db.query(
+      'weight_entries',
+      orderBy: 'date DESC',
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return WeightEntry.fromMap(maps.first);
+  }
+
+  Future<void> updateWeightEntry(WeightEntry entry) async {
+    final db = await database;
+    await db.update(
+      'weight_entries',
+      entry.toMap(),
+      where: 'id = ?',
+      whereArgs: [entry.id],
+    );
+  }
+
+  Future<void> deleteWeightEntry(int id) async {
+    final db = await database;
+    await db.delete(
+      'weight_entries',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ========== Meal Entry Methods ==========
+  
+  Future<int> insertMealEntry(MealEntry entry) async {
+    final db = await database;
+    return await db.insert('meal_entries', entry.toMap());
+  }
+
+  Future<List<MealEntry>> getMealEntriesByDate(DateTime date) async {
+    final db = await database;
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+    
+    final maps = await db.query(
+      'meal_entries',
+      where: 'date >= ? AND date < ?',
+      whereArgs: [startOfDay.toIso8601String(), endOfDay.toIso8601String()],
+      orderBy: 'date ASC',
+    );
+    
+    return maps.map((map) => MealEntry.fromMap(map)).toList();
+  }
+
+  Future<double> getTotalCaloriesByDate(DateTime date) async {
+    final db = await database;
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+    
+    final result = await db.rawQuery(
+      'SELECT SUM(calories) as total FROM meal_entries WHERE date >= ? AND date < ?',
+      [startOfDay.toIso8601String(), endOfDay.toIso8601String()],
+    );
+    
+    return (result.first['total'] as num?)?.toDouble() ?? 0.0;
+  }
+
+  Future<void> updateMealEntry(MealEntry entry) async {
+    final db = await database;
+    await db.update(
+      'meal_entries',
+      entry.toMap(),
+      where: 'id = ?',
+      whereArgs: [entry.id],
+    );
+  }
+
+  Future<void> deleteMealEntry(int id) async {
+    final db = await database;
+    await db.delete(
+      'meal_entries',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ========== Step Entry Methods ==========
+  
+  Future<int> insertStepEntry(StepEntry entry) async {
+    final db = await database;
+    return await db.insert(
+      'step_entries',
+      entry.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<StepEntry?> getStepEntryByDate(DateTime date) async {
+    final db = await database;
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+    
+    final maps = await db.query(
+      'step_entries',
+      where: 'date >= ? AND date < ?',
+      whereArgs: [startOfDay.toIso8601String(), endOfDay.toIso8601String()],
+      limit: 1,
+    );
+    
+    if (maps.isEmpty) return null;
+    return StepEntry.fromMap(maps.first);
+  }
+
+  Future<List<StepEntry>> getStepEntries({int days = 7}) async {
+    final db = await database;
+    final endDate = DateTime.now();
+    final startDate = endDate.subtract(Duration(days: days));
+    
+    final maps = await db.query(
+      'step_entries',
+      where: 'date >= ?',
+      whereArgs: [startDate.toIso8601String()],
+      orderBy: 'date DESC',
+    );
+    
+    return maps.map((map) => StepEntry.fromMap(map)).toList();
+  }
+
+  Future<void> updateStepEntry(StepEntry entry) async {
+    final db = await database;
+    await db.update(
+      'step_entries',
+      entry.toMap(),
+      where: 'id = ?',
+      whereArgs: [entry.id],
+    );
+  }
+
+  // ========== Health Goals Methods ==========
+  
+  Future<int> insertHealthGoal(HealthGoal goal) async {
+    final db = await database;
+    return await db.insert('health_goals', goal.toMap());
+  }
+
+  Future<HealthGoal?> getHealthGoal() async {
+    final db = await database;
+    final maps = await db.query('health_goals', limit: 1);
+    
+    if (maps.isEmpty) {
+      // Create default goal
+      final defaultGoal = HealthGoal();
+      await insertHealthGoal(defaultGoal);
+      return defaultGoal;
+    }
+    
+    return HealthGoal.fromMap(maps.first);
+  }
+
+  Future<void> updateHealthGoal(HealthGoal goal) async {
+    final db = await database;
+    await db.update(
+      'health_goals',
+      goal.toMap(),
+      where: 'id = ?',
+      whereArgs: [goal.id],
+    );
+  }
+
+  // ========== Wishlist Methods ==========
+  
+  Future<int> insertWishlistItem(Map<String, dynamic> item) async {
+    final db = await database;
+    return await db.insert('wishlist', item);
+  }
+
+  Future<List<Map<String, dynamic>>> getWishlistItems({bool? isBought}) async {
+    final db = await database;
+    if (isBought != null) {
+      return await db.query(
+        'wishlist',
+        where: 'isBought = ?',
+        whereArgs: [isBought ? 1 : 0],
+        orderBy: 'dateAdded DESC',
+      );
+    }
+    return await db.query('wishlist', orderBy: 'dateAdded DESC');
+  }
+
+  Future<void> updateWishlistItem(Map<String, dynamic> item) async {
+    final db = await database;
+    await db.update(
+      'wishlist',
+      item,
+      where: 'id = ?',
+      whereArgs: [item['id']],
+    );
+  }
+
+  Future<void> deleteWishlistItem(int id) async {
+    final db = await database;
+    await db.delete(
+      'wishlist',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<Map<String, dynamic>> getWishlistStats() async {
+    final db = await database;
+    final all = await db.query('wishlist');
+    final bought = await db.query('wishlist', where: 'isBought = 1');
+    
+    double totalValue = 0;
+    double boughtValue = 0;
+    
+    for (var item in all) {
+      totalValue += item['price'] as double;
+    }
+    
+    for (var item in bought) {
+      boughtValue += item['price'] as double;
+    }
+    
+    return {
+      'total': all.length,
+      'bought': bought.length,
+      'pending': all.length - bought.length,
+      'totalValue': totalValue,
+      'boughtValue': boughtValue,
+      'pendingValue': totalValue - boughtValue,
+    };
   }
 }

@@ -127,6 +127,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:dailynote/screens/home_screen.dart';
+import 'package:dailynote/screens/splash_screen.dart';
 import 'package:dailynote/services/cross_platform_database.dart';
 
 // Only import sqflite_common_ffi for non-web platforms
@@ -158,13 +159,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Notebook App',
+      title: 'Daily Notebook',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/home': (context) => const HomeScreen(),
+      },
     );
   }
 }
