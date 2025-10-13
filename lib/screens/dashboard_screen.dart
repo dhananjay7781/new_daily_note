@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:dailynote/models/note.dart';
 import 'package:dailynote/services/cross_platform_database.dart';
 
@@ -178,43 +177,6 @@ class _DashboardScreenState extends State<DashboardScreen>
           ),
         ),
       ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.blue, Colors.purple, Colors.pink],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-      ),
-      title: const Row(
-        children: [
-          Icon(Icons.dashboard, color: Colors.white, size: 28),
-          SizedBox(width: 12),
-          Text(
-            'Dashboard',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          onPressed: _loadDashboardData,
-          icon: const Icon(Icons.refresh, color: Colors.white),
-          tooltip: 'Refresh Data',
-        ),
-      ],
     );
   }
 
@@ -715,21 +677,104 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: SfCartesianChart(
-                primaryXAxis: const DateTimeAxis(),
-                primaryYAxis: const NumericAxis(),
-                series: <CartesianSeries>[
-                  ColumnSeries<MapEntry<DateTime, int>, DateTime>(
-                    dataSource: _dailyCounts.entries.toList(),
-                    xValueMapper: (MapEntry<DateTime, int> data, _) => data.key,
-                    yValueMapper: (MapEntry<DateTime, int> data, _) => data.value,
-                    color: Colors.blue,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(4),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16, top: 16, bottom: 16),
+                child: BarChart(
+                  BarChartData(
+                    alignment: BarChartAlignment.spaceAround,
+                    maxY: _dailyCounts.values.isEmpty 
+                        ? 10 
+                        : (_dailyCounts.values.reduce((a, b) => a > b ? a : b) + 5).toDouble(),
+                    minY: 0,
+                    barTouchData: BarTouchData(
+                      enabled: true,
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (group) => Colors.blueGrey,
+                        getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                          final date = _dailyCounts.keys.elementAt(groupIndex);
+                          return BarTooltipItem(
+                            '${DateFormat('MMM dd').format(date)}\n${rod.toY.toInt()} notes',
+                            const TextStyle(color: Colors.white),
+                          );
+                        },
+                      ),
                     ),
+                    titlesData: FlTitlesData(
+                      show: true,
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget: (value, meta) {
+                            if (value.toInt() >= 0 && value.toInt() < _dailyCounts.length) {
+                              final date = _dailyCounts.keys.elementAt(value.toInt());
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: Text(
+                                  DateFormat('MM/dd').format(date),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
+                              );
+                            }
+                            return const Text('');
+                          },
+                          reservedSize: 30,
+                        ),
+                      ),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 40,
+                          getTitlesWidget: (value, meta) {
+                            return Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(fontSize: 10),
+                            );
+                          },
+                        ),
+                      ),
+                      topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                    ),
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: 1,
+                      getDrawingHorizontalLine: (value) {
+                        return FlLine(
+                          color: Colors.grey.withOpacity(0.2),
+                          strokeWidth: 1,
+                        );
+                      },
+                    ),
+                    borderData: FlBorderData(
+                      show: true,
+                      border: Border(
+                        bottom: BorderSide(color: Colors.grey.withOpacity(0.2)),
+                        left: BorderSide(color: Colors.grey.withOpacity(0.2)),
+                      ),
+                    ),
+                    barGroups: _dailyCounts.entries.toList().asMap().entries.map((entry) {
+                      return BarChartGroupData(
+                        x: entry.key,
+                        barRods: [
+                          BarChartRodData(
+                            toY: entry.value.value.toDouble(),
+                            color: Colors.blue,
+                            width: 16,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(4),
+                              topRight: Radius.circular(4),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -767,24 +812,118 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: SfCartesianChart(
-                primaryXAxis: const DateTimeAxis(),
-                primaryYAxis: const NumericAxis(),
-                series: <CartesianSeries>[
-                  LineSeries<MapEntry<DateTime, int>, DateTime>(
-                    dataSource: _dailyCounts.entries.toList(),
-                    xValueMapper: (MapEntry<DateTime, int> data, _) => data.key,
-                    yValueMapper: (MapEntry<DateTime, int> data, _) => data.value,
-                    color: Colors.purple,
-                    width: 3,
-                    markerSettings: const MarkerSettings(
-                      isVisible: true,
-                      color: Colors.purple,
-                      borderColor: Colors.white,
-                      borderWidth: 2,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16, top: 16, bottom: 16),
+                child: LineChart(
+                  LineChartData(
+                    maxY: _dailyCounts.values.isEmpty 
+                        ? 10 
+                        : (_dailyCounts.values.reduce((a, b) => a > b ? a : b) + 5).toDouble(),
+                    minY: 0,
+                    lineTouchData: LineTouchData(
+                      enabled: true,
+                      touchTooltipData: LineTouchTooltipData(
+                        getTooltipColor: (touchedSpot) => Colors.purpleAccent,
+                        getTooltipItems: (touchedSpots) {
+                          return touchedSpots.map((spot) {
+                            final date = _dailyCounts.keys.elementAt(spot.x.toInt());
+                            return LineTooltipItem(
+                              '${DateFormat('MMM dd').format(date)}\n${spot.y.toInt()} notes',
+                              const TextStyle(color: Colors.white),
+                            );
+                          }).toList();
+                        },
+                      ),
                     ),
+                    titlesData: FlTitlesData(
+                      show: true,
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget: (value, meta) {
+                            if (value.toInt() >= 0 && value.toInt() < _dailyCounts.length) {
+                              final date = _dailyCounts.keys.elementAt(value.toInt());
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: Text(
+                                  DateFormat('MM/dd').format(date),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
+                              );
+                            }
+                            return const Text('');
+                          },
+                          reservedSize: 30,
+                        ),
+                      ),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 40,
+                          getTitlesWidget: (value, meta) {
+                            return Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(fontSize: 10),
+                            );
+                          },
+                        ),
+                      ),
+                      topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                    ),
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: 1,
+                      getDrawingHorizontalLine: (value) {
+                        return FlLine(
+                          color: Colors.grey.withOpacity(0.2),
+                          strokeWidth: 1,
+                        );
+                      },
+                    ),
+                    borderData: FlBorderData(
+                      show: true,
+                      border: Border(
+                        bottom: BorderSide(color: Colors.grey.withOpacity(0.2)),
+                        left: BorderSide(color: Colors.grey.withOpacity(0.2)),
+                      ),
+                    ),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: _dailyCounts.entries.toList().asMap().entries.map((entry) {
+                          return FlSpot(
+                            entry.key.toDouble(),
+                            entry.value.value.toDouble(),
+                          );
+                        }).toList(),
+                        isCurved: true,
+                        color: Colors.purple,
+                        barWidth: 3,
+                        isStrokeCapRound: true,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (spot, percent, barData, index) {
+                            return FlDotCirclePainter(
+                              radius: 4,
+                              color: Colors.purple,
+                              strokeWidth: 2,
+                              strokeColor: Colors.white,
+                            );
+                          },
+                        ),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          color: Colors.purple.withOpacity(0.1),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ],

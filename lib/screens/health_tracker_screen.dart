@@ -1,12 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:health/health.dart';
 import 'package:pedometer/pedometer.dart';
 import '../models/weight_entry.dart';
-import '../models/meal_entry.dart';
 import '../models/step_entry.dart';
 import '../models/health_goal.dart';
 import '../services/cross_platform_database.dart';
