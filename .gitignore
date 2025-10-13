@@ -56,6 +56,7 @@ app.*.map.json
 **/android/.cxx/
 **/android/app/*.jks
 **/android/key.properties
+**/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
 # iOS - Platform specific files (exclude for Mac → Windows)
 **/ios/Pods/
