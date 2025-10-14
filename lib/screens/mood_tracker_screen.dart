@@ -142,6 +142,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -162,6 +163,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator(color: Colors.white))
                     : SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
                         padding: const EdgeInsets.all(24),
                         child: FadeTransition(
                           opacity: _fadeAnimation,

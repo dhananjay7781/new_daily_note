@@ -18,6 +18,15 @@ class NotificationService {
     // Initialize timezone
     tz.initializeTimeZones();
 
+    final String timeZoneName = DateTime.now().timeZoneName;
+    tz.setLocalLocation(tz.getLocation(timeZoneName));
+
+    try{
+      tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+    }catch(e){
+      tz.setLocalLocation(tz.getLocation('UTC'));
+    }
+
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -59,11 +68,67 @@ class NotificationService {
   }
 
   Future<void> _scheduleDailyReminder() async {
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
+    // Schedule 4 daily notifications at different times
+    await _scheduleNotification(
+      id: 10,
+      hour: 8,
+      minute: 0,
+      title: 'Good Morning! ☀️',
+      body: 'Start your day right! Track your activities and add notes to stay organized.',
+      channelId: 'morning_reminder',
+      channelName: 'Morning Reminder',
+      channelDescription: 'Morning reminder to start tracking your day',
+    );
+
+    await _scheduleNotification(
+      id: 11,
+      hour: 14,
+      minute: 0,
+      title: 'Afternoon Check-in! 📝',
+      body: 'Time to analyze and track your progress. How\'s your day going?',
+      channelId: 'afternoon_reminder',
+      channelName: 'Afternoon Reminder',
+      channelDescription: 'Afternoon reminder to analyze and track progress',
+    );
+
+    await _scheduleNotification(
+      id: 12,
+      hour: 18,
+      minute: 0,
+      title: 'Evening Review! 📊',
+      body: 'Take a moment to analyze and review your data. Reflect on your achievements!',
+      channelId: 'evening_reminder',
+      channelName: 'Evening Reminder',
+      channelDescription: 'Evening reminder to review data and achievements',
+    );
+
+    await _scheduleNotification(
+      id: 13,
+      hour: 21,
+      minute: 0,
+      title: 'End of Day! 🌙',
+      body: 'Have you completed all your tasks? Review your goals before bedtime.',
+      channelId: 'night_reminder',
+      channelName: 'Night Reminder',
+      channelDescription: 'Night reminder to check task completion',
+    );
+  }
+
+  Future<void> _scheduleNotification({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+  }) async {
+    final AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
-      'daily_reminder',
-      'Daily Reminder',
-      channelDescription: 'Daily reminder to review tasks and goals',
+      channelId,
+      channelName,
+      channelDescription: channelDescription,
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -71,28 +136,26 @@ class NotificationService {
     const DarwinNotificationDetails iOSPlatformChannelSpecifics =
         DarwinNotificationDetails();
 
-    const NotificationDetails platformChannelSpecifics = NotificationDetails(
+    final NotificationDetails platformChannelSpecifics = NotificationDetails(
       android: androidPlatformChannelSpecifics,
       iOS: iOSPlatformChannelSpecifics,
     );
 
-    // Schedule daily reminder at 6 PM
     await _flutterLocalNotificationsPlugin.zonedSchedule(
-      0,
-      'Daily Review Time! 📊',
-      'Take a moment to review your tasks and goals for today',
-      _nextInstanceOf6PM(),
+      id,
+      title,
+      body,
+      _nextInstanceOfTime(hour, minute),
       platformChannelSpecifics,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
 
-  tz.TZDateTime _nextInstanceOf6PM() {
+  tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduledDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, 18, 0); // 6 PM
+    var scheduledDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
     
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));

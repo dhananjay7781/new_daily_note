@@ -112,9 +112,11 @@ class _DeveloperInfoScreenState extends State<DeveloperInfoScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           child: Column(
             children: [
               // Beautiful App Bar with Gradient
@@ -282,16 +284,18 @@ class _DeveloperInfoScreenState extends State<DeveloperInfoScreen>
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'A passionate Full Stack Software Developer 🚀 and Blogger 📑 having experience of building Web and Mobile applications with Flutter, Firebase, DotNet and other cool libraries and frameworks.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
-                height: 1.5,
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.0),
+              child: Text(
+                'A passionate Full Stack Software Developer 🚀 and Blogger 📑 having experience of building Web and Mobile applications with Flutter, Firebase, DotNet and other cool libraries and frameworks.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.black54,
+                  height: 1.5,
+                ),
+                softWrap: true,
               ),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 15),
             Row(
