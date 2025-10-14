@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../models/focus_session.dart';
 import '../services/focus_session_service.dart';
@@ -23,7 +22,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
   late Animation<double> _rippleAnimation;
   
   Timer? _timer;
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  // final AudioPlayer _audioPlayer = AudioPlayer();
   
   // Timer state
   int _selectedDuration = 25; // minutes
@@ -100,7 +99,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
     _pulseController.dispose();
     _breatheController.dispose();
     _rippleController.dispose();
-    _audioPlayer.dispose();
+    //_audioPlayer.dispose();
     _taskController.dispose();
     super.dispose();
   }

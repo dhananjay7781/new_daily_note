@@ -18,6 +18,15 @@ class NotificationService {
     // Initialize timezone
     tz.initializeTimeZones();
 
+    final String timeZoneName = DateTime.now().timeZoneName;
+    tz.setLocalLocation(tz.getLocation(timeZoneName));
+
+    try{
+      tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+    }catch(e){
+      tz.setLocalLocation(tz.getLocation('UTC'));
+    }
+
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -139,6 +148,7 @@ class NotificationService {
       _nextInstanceOfTime(hour, minute),
       platformChannelSpecifics,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }

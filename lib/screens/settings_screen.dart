@@ -14,64 +14,64 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  UpdateInfo? _updateInfo;
+  //UpdateInfo? _updateInfo;
   bool _isCheckingUpdate = false;
 
   @override
   void initState() {
     super.initState();
-    _checkForUpdates();
+    //_checkForUpdates();
   }
 
-  Future<void> _checkForUpdates() async {
-    setState(() {
-      _isCheckingUpdate = true;
-    });
+  // Future<void> _checkForUpdates() async {
+  //   setState(() {
+  //     _isCheckingUpdate = true;
+  //   });
 
-    try {
-      // For testing: use checkForUpdateSimulated(simulateUpdate: true) to see the update banner
-      // For production: use checkForUpdate() to check real app stores
-      final updateInfo = await AppUpdateService.instance.checkForUpdateSimulated(simulateUpdate: true);
-      setState(() {
-        _updateInfo = updateInfo;
-        _isCheckingUpdate = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isCheckingUpdate = false;
-      });
-      debugPrint('Error checking for updates: $e');
-    }
-  }
+  //   try {
+  //     // For testing: use checkForUpdateSimulated(simulateUpdate: true) to see the update banner
+  //     // For production: use checkForUpdate() to check real app stores
+  //     final updateInfo = await AppUpdateService.instance.checkForUpdateSimulated(simulateUpdate: true);
+  //     setState(() {
+  //       _updateInfo = updateInfo;
+  //       _isCheckingUpdate = false;
+  //     });
+  //   } catch (e) {
+  //     setState(() {
+  //       _isCheckingUpdate = false;
+  //     });
+  //     debugPrint('Error checking for updates: $e');
+  //   }
+  // }
 
-  Future<void> _openStore() async {
-    try {
-      if (kIsWeb) {
-        // Can't open store on web
-        return;
-      }
+  // Future<void> _openStore() async {
+  //   try {
+  //     if (kIsWeb) {
+  //       // Can't open store on web
+  //       return;
+  //     }
 
-      String storeUrl;
-      if (Platform.isAndroid) {
-        storeUrl = 'https://play.google.com/store/apps/details?id=${AppUpdateService.androidPackageName}';
-      } else if (Platform.isIOS) {
-        storeUrl = 'https://apps.apple.com/app/id${AppUpdateService.iosAppId}';
-      } else {
-        return;
-      }
+  //     String storeUrl;
+  //     if (Platform.isAndroid) {
+  //       storeUrl = 'https://play.google.com/store/apps/details?id=${AppUpdateService.androidPackageName}';
+  //     } else if (Platform.isIOS) {
+  //       storeUrl = 'https://apps.apple.com/app/id${AppUpdateService.iosAppId}';
+  //     } else {
+  //       return;
+  //     }
 
-      final uri = Uri.parse(storeUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open store')),
-        );
-      }
-    }
-  }
+  //     final uri = Uri.parse(storeUrl);
+  //     if (await canLaunchUrl(uri)) {
+  //       await launchUrl(uri, mode: LaunchMode.externalApplication);
+  //     }
+  //   } catch (e) {
+  //     if (mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(content: Text('Could not open store')),
+  //       );
+  //     }
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -109,16 +109,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16.0),
           children: [
-            const SizedBox(height: 8),
+            // const SizedBox(height: 8),
             
-            // Update Available Banner
-            if (_updateInfo != null && _updateInfo!.hasUpdate)
-              _buildUpdateBanner(),
+            // // Update Available Banner
+            // if (_updateInfo != null && _updateInfo!.hasUpdate)
+            //   _buildUpdateBanner(),
             
-            if (_updateInfo != null && _updateInfo!.hasUpdate)
-              const SizedBox(height: 16),
+            // if (_updateInfo != null && _updateInfo!.hasUpdate)
+            //   const SizedBox(height: 16),
             
-            // App Settings Section
+            // // App Settings Section
             _buildSectionHeader('App Settings', Icons.settings),
             const SizedBox(height: 12),
             
@@ -166,123 +166,123 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildSectionHeader('About', Icons.info_outline),
             const SizedBox(height: 12),
             
-            _buildInfoCard(
-              icon: Icons.info,
-              iconColor: Colors.blue,
-              title: 'App Version',
-              value: _isCheckingUpdate 
-                  ? 'Checking...' 
-                  : _updateInfo?.currentVersion ?? '1.0.3',
-            ),
+            // _buildInfoCard(
+            //   icon: Icons.info,
+            //   iconColor: Colors.blue,
+            //   title: 'App Version',
+            //   value: _isCheckingUpdate 
+            //       ? 'Checking...' 
+            //       : _updateInfo?.currentVersion ?? '1.0.3',
+            // ),
             
             const SizedBox(height: 12),
             
-            if (_updateInfo != null && _updateInfo!.hasUpdate)
-              _buildInfoCard(
-                icon: Icons.new_releases,
-                iconColor: Colors.orange,
-                title: 'Latest Version',
-                value: _updateInfo!.latestVersion,
-              ),
+            // if (_updateInfo != null && _updateInfo!.hasUpdate)
+            //   _buildInfoCard(
+            //     icon: Icons.new_releases,
+            //     iconColor: Colors.orange,
+            //     title: 'Latest Version',
+            //     value: _updateInfo!.latestVersion,
+            //   ),
             
-            if (_updateInfo != null && _updateInfo!.hasUpdate)
-              const SizedBox(height: 12),
+            // if (_updateInfo != null && _updateInfo!.hasUpdate)
+            //   const SizedBox(height: 12),
             
-            _buildInfoCard(
-              icon: Icons.update,
-              iconColor: Colors.green,
-              title: 'Last Updated',
-              value: 'October 2025',
-            ),
+            // _buildInfoCard(
+            //   icon: Icons.update,
+            //   iconColor: Colors.green,
+            //   title: 'Last Updated',
+            //   value: 'October 2025',
+            // ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildUpdateBanner() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.orange.shade400, Colors.deepOrange.shade500],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _openStore,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.system_update,
-                    color: Colors.white,
-                    size: 32,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Update Available! 🎉',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _updateInfo!.updateMessage,
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.95),
-                          fontSize: 14,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward,
-                    color: Colors.orange,
-                    size: 20,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildUpdateBanner() {
+  //   return Container(
+  //     decoration: BoxDecoration(
+  //       gradient: LinearGradient(
+  //         colors: [Colors.orange.shade400, Colors.deepOrange.shade500],
+  //         begin: Alignment.topLeft,
+  //         end: Alignment.bottomRight,
+  //       ),
+  //       borderRadius: BorderRadius.circular(16),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.orange.withOpacity(0.3),
+  //           blurRadius: 8,
+  //           offset: const Offset(0, 4),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Material(
+  //       color: Colors.transparent,
+  //       child: InkWell(
+  //         onTap: _openStore,
+  //         borderRadius: BorderRadius.circular(16),
+  //         child: Padding(
+  //           padding: const EdgeInsets.all(16.0),
+  //           child: Row(
+  //             children: [
+  //               Container(
+  //                 padding: const EdgeInsets.all(12),
+  //                 decoration: BoxDecoration(
+  //                   color: Colors.white.withOpacity(0.2),
+  //                   borderRadius: BorderRadius.circular(12),
+  //                 ),
+  //                 child: const Icon(
+  //                   Icons.system_update,
+  //                   color: Colors.white,
+  //                   size: 32,
+  //                 ),
+  //               ),
+  //               const SizedBox(width: 16),
+  //               Expanded(
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     const Text(
+  //                       'Update Available! 🎉',
+  //                       style: TextStyle(
+  //                         color: Colors.white,
+  //                         fontSize: 18,
+  //                         fontWeight: FontWeight.bold,
+  //                       ),
+  //                     ),
+  //                     const SizedBox(height: 4),
+  //                     Text(
+  //                       _updateInfo!.updateMessage,
+  //                       style: TextStyle(
+  //                         color: Colors.white.withOpacity(0.95),
+  //                         fontSize: 14,
+  //                         height: 1.3,
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //               const SizedBox(width: 8),
+  //               Container(
+  //                 padding: const EdgeInsets.all(8),
+  //                 decoration: BoxDecoration(
+  //                   color: Colors.white,
+  //                   borderRadius: BorderRadius.circular(8),
+  //                 ),
+  //                 child: const Icon(
+  //                   Icons.arrow_forward,
+  //                   color: Colors.orange,
+  //                   size: 20,
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildSectionHeader(String title, IconData icon) {
     return Row(
